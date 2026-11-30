@@ -1,0 +1,122 @@
+{
+  "generated": "2026-11-30",
+  "variants": [
+    {
+      "slug": "main",
+      "name": "Main (base)",
+      "branch": "main",
+      "sha": "",
+      "date": "",
+      "summary": "The original prototype on main.",
+      "path": ""
+    },
+    {
+      "slug": "refer-milestones-first",
+      "name": "Milestones first",
+      "branch": "refer-milestones-first",
+      "sha": "1adfce4",
+      "date": "2026-11-30",
+      "summary": "Landing: value proposition on the first fold, linked to milestones",
+      "path": "variants/refer-milestones-first/"
+    },
+    {
+      "slug": "refer-card-white",
+      "name": "Refer card · white",
+      "branch": "refer-card-white",
+      "sha": "385ef37",
+      "date": "2026-11-28",
+      "summary": "Headline on two lines, header 'Refer Airtel App', drop the social-proof line",
+      "path": "variants/refer-card-white/"
+    },
+    {
+      "slug": "refer-card",
+      "name": "Refer card",
+      "branch": "refer-card",
+      "sha": "8a10d11",
+      "date": "2026-11-28",
+      "summary": "Home 'Curated for you' refer banner in the story style: black card, red glow, 3D Airtel logo with the logo family, Win up to ₹5,000",
+      "path": "variants/refer-card/"
+    },
+    {
+      "slug": "refer-card-2",
+      "name": "Refer card 2 · brand reds",
+      "branch": "refer-card-2",
+      "sha": "34575fb",
+      "date": "2026-11-27",
+      "summary": "Refer hero: Gen4 brand reds for icon, radial, ₹5,000 and wash; reward split chip highlights ₹25 for you",
+      "path": "variants/refer-card-2/"
+    },
+    {
+      "slug": "claude-refer-home-figma",
+      "name": "Refer home · Figma",
+      "branch": "claude/refer-home-figma",
+      "sha": "6b70ccb",
+      "date": "2026-11-26",
+      "summary": "Rebuild Refer home (A02) to match the Refer-a-Friend Figma frame",
+      "path": "variants/claude-refer-home-figma/"
+    },
+    {
+      "slug": "prompt-2",
+      "name": "Prompt 2 · Pull, Aim & Invite",
+      "branch": "prompt-2",
+      "sha": "38330ba",
+      "date": "2026-11-26",
+      "summary": "Match Pull, Aim & Invite to the approved design",
+      "path": "variants/prompt-2/"
+    },
+    {
+      "slug": "enhance",
+      "name": "Enhance",
+      "branch": "enhance",
+      "sha": "8648bca",
+      "date": "2026-11-24",
+      "summary": "Refer journey: fix share flow, remove internal copy, tighten reward messaging",
+      "path": "variants/enhance/"
+    },
+    {
+      "slug": "enhance-2",
+      "name": "Enhance 2 · neutral theme",
+      "branch": "enhance-2",
+      "sha": "ed91c5a",
+      "date": "2026-11-24",
+      "summary": "Enhance 2: neutral theme with generic currency illustrations",
+      "path": "variants/enhance-2/"
+    },
+    {
+      "slug": "enhancement-2",
+      "name": "Enhancement 2 · 3D gift",
+      "branch": "enhancement-2",
+      "sha": "d56c61c",
+      "date": "2026-11-20",
+      "summary": "Landing: 3D gift header image, gem milestone tiles",
+      "path": "variants/enhancement-2/"
+    },
+    {
+      "slug": "enhancement-3",
+      "name": "Enhancement 3 · Ember",
+      "branch": "enhancement-3",
+      "sha": "9fd46b4",
+      "date": "2026-11-20",
+      "summary": "Ember theme: dark ember hero with rising sparks and tight type, ember offer/CTA, invite illustration",
+      "path": "variants/enhancement-3/"
+    },
+    {
+      "slug": "claude-wizardly-fermat-rj353i",
+      "name": "Gen4 Foundations · wizardly-fermat",
+      "branch": "claude/wizardly-fermat-rj353i",
+      "sha": "daf7717",
+      "date": "2026-11-18",
+      "summary": "Rebuild UI components on the Gen4 Foundations Figma library",
+      "path": "variants/claude-wizardly-fermat-rj353i/"
+    },
+    {
+      "slug": "claude-keen-bardeen-2j7924",
+      "name": "Gen4 Foundations · keen-bardeen",
+      "branch": "claude/keen-bardeen-2j7924",
+      "sha": "daf7717",
+      "date": "2026-11-18",
+      "summary": "Rebuild UI components on the Gen4 Foundations Figma library",
+      "path": "variants/claude-keen-bardeen-2j7924/"
+    }
+  ]
+}
