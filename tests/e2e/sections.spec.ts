@@ -8,6 +8,31 @@ test.describe("Supporting sections & quality", () => {
     await expect(ui(page).getByTestId("social-proof")).toHaveCount(0);
   });
 
+  test("milestones come first, suggested contacts follow the share options", async ({ page }) => {
+    await landing(page);
+    const order = await page.evaluate(() =>
+      ["milestones-first", "invite-friends", "suggested-contacts", "how-it-works"].map((id) => document.querySelector(`[data-testid="${id}"]`)!.getBoundingClientRect().top),
+    );
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+  });
+
+  test("suggested contacts: ask for access, then one-tap invite opens the envelope", async ({ page }) => {
+    await landing(page);
+    const sc = ui(page).getByTestId("suggested-contacts");
+    await sc.scrollIntoViewIfNeeded();
+    await sc.getByRole("button", { name: "Allow contacts" }).click();
+    await expect(ui(page).getByTestId("contacts-prompt")).toBeVisible();
+  });
+
+  test("suggested contact invite goes straight to that friend's envelope", async ({ page }) => {
+    await landing(page, { contactsGranted: true });
+    const btn = ui(page).getByRole("button", { name: "Invite Priya Nair" });
+    await btn.scrollIntoViewIfNeeded();
+    await btn.click();
+    await expectScreen(page, "a_preview");
+    await expect(ui(page).getByTestId("envelope-message")).toContainText("Hi Priya,");
+  });
+
   test("FAQ and Terms are separate, working accordions; footer present", async ({ page }) => {
     await landing(page);
     const faqs = ui(page).getByRole("button", { name: "FAQs", exact: true });

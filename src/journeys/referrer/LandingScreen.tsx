@@ -13,15 +13,17 @@ import iconSearch from "@/assets/refer/icon-search.svg";
 import iaCopy from "@/assets/refer/ia-copy.svg";
 import iaWhatsapp from "@/assets/refer/ia-whatsapp.svg";
 import iaMail from "@/assets/refer/ia-mail.svg";
-import { useProto } from "@/store/useProto";
+import { activeLink, useProto } from "@/store/useProto";
+import { ContactAvatar } from "@/components/app/primitives";
+import { CONTACTS } from "@/domain/data";
 import { useStartInvite } from "@/components/refer/ContactsPrompt";
 import { haptic, useOnline } from "@/lib/device";
 import { cn, inr } from "@/lib/utils";
 
 /**
  * A02 — Refer a App.
- * Calm, white layout: earnings pill → hero card (flip = how it works) → serif proposition → one black CTA →
- * share shortcuts → milestones → how it works → FAQs → T&C → footer.
+ * Milestones first → money-jar headline → one black CTA → share shortcuts → suggested contacts →
+ * how it works → FAQs & T&C → footer.
  */
 export function LandingScreen() {
   const rules = useProto((s) => s.rules);
@@ -84,6 +86,14 @@ export function LandingScreen() {
       </AnimatePresence>
 
       <ScreenBody ref={bodyRef} className="pb-4">
+        {/* Milestones first: progress and badges lead the page */}
+        <section ref={milestonesRef} className="scroll-mt-4 bg-[#FAF7F3] px-5 pb-6 pt-4" aria-labelledby="ms-title" data-testid="milestones-first">
+          <SectionHead id="ms-title" action={{ label: "view all", onClick: () => navigate("a_milestones") }}>
+            Your milestones
+          </SectionHead>
+          <MilestoneCollection />
+        </section>
+
         {/* Hero (money theme): the money jar, then the headline. 8px grid: 16 · jar 232 · 16 · title · 24 · pill · 8 */}
         <section className="relative bg-[linear-gradient(180deg,#FAF7F3_0%,#FAF7F3_70%,#FFFFFF_100%)] pb-2 pt-4" aria-label={`Earn up to ${inr(rules.yearlyEarningCap)} a year`}>
           <div className="flex justify-center">
@@ -118,13 +128,8 @@ export function LandingScreen() {
           </div>
         </section>
 
-        {/* Milestones */}
-        <section ref={milestonesRef} className="mx-5 mt-[33px] scroll-mt-4" aria-labelledby="ms-title">
-          <SectionHead id="ms-title" action={{ label: "view all", onClick: () => navigate("a_milestones") }}>
-            Your milestones
-          </SectionHead>
-          <MilestoneCollection />
-        </section>
+        {/* Suggested contacts */}
+        <SuggestedContacts onAllow={invite} />
 
         {/* How it works — Gen4 Growth Inventory carousel */}
         <section ref={howRef} className="mt-8 scroll-mt-4" aria-labelledby="hiw-title">
@@ -347,5 +352,82 @@ function QuestionRow({ value, title, children }: { value: string; title: string;
         <div className="px-4 pb-3">{children}</div>
       </AccordionPrimitive.Content>
     </AccordionPrimitive.Item>
+  );
+}
+
+/**
+ * Suggested contacts: quick one-tap invites from the phone book.
+ * Without contacts access it explains why and asks; with access it lists friends not yet invited first.
+ */
+function SuggestedContacts({ onAllow }: { onAllow: () => void }) {
+  const granted = useProto((s) => s.contactsGranted);
+  const referrals = useProto((s) => s.referrals);
+  const navigate = useProto((s) => s.navigate);
+  const setSelected = useProto((s) => s.setSelected);
+
+  const people = CONTACTS.map((c) => {
+    const r = referrals.find((x) => x.contactId === c.id);
+    const state: "new" | "invited" | "joined" =
+      !r || r.status === "expired" ? "new" : ["invited", "link_opened"].includes(r.status) && activeLink(r).state === "active" ? "invited" : "joined";
+    return { ...c, state };
+  }).sort((a, b) => Number(a.state !== "new") - Number(b.state !== "new"));
+
+  const inviteOne = (id: string) => {
+    haptic(8);
+    setSelected([id]);
+    navigate("a_preview", { mode: "contacts" });
+  };
+
+  return (
+    <section className="mt-8" aria-labelledby="sc-title" data-testid="suggested-contacts">
+      <div className="mx-5">
+        <SectionHead id="sc-title" action={granted ? { label: "see all", onClick: () => navigate("a_contacts") } : undefined}>
+          Suggested contacts
+        </SectionHead>
+      </div>
+
+      {!granted ? (
+        <div className="mx-4 flex items-center gap-3 rounded-[16px] border border-[#E6E9EF] bg-gradient-to-b from-white to-[#F5F5F5] p-4">
+          <div className="flex shrink-0 -space-x-2" aria-hidden>
+            {CONTACTS.slice(0, 3).map((c) => (
+              <span key={c.id} className="size-9 rounded-full bg-[#E6E9EF] ring-2 ring-white" />
+            ))}
+          </div>
+          <p className="min-w-0 flex-1 text-[12px] leading-[16px] text-[#696B6F]">
+            <span className="block text-[14px] font-semibold leading-[20px] text-[#292C31]">See friends you can invite</span>
+            Get quick invites for people you know.
+          </p>
+          <button onClick={onAllow} className="h-9 shrink-0 whitespace-nowrap rounded-[12px] border border-black bg-black px-3 text-[12px] font-medium text-white active:scale-95">
+            Allow contacts
+          </button>
+        </div>
+      ) : (
+        <ul className="no-scrollbar flex snap-x gap-3 overflow-x-auto scroll-pl-4 px-4 pb-1" aria-label="Suggested contacts">
+          {people.map((p) => (
+            <li key={p.id} className="w-[120px] shrink-0 snap-start">
+              <div className="flex h-full flex-col items-center rounded-[16px] border border-[#E6E9EF] bg-gradient-to-b from-white to-[#F5F5F5] px-2 pb-3 pt-4 text-center">
+                <ContactAvatar name={p.name} hue={p.hue} size={52} />
+                <p className="mt-2 w-full truncate text-[14px] font-semibold leading-[18px] text-[#292C31]">{p.name.split(" ")[0]}</p>
+                <p className="w-full truncate text-[11px] leading-[14px] text-[#696B6F] tabular">{p.phone.slice(0, 7)}•••••</p>
+                {p.state === "new" ? (
+                  <button
+                    onClick={() => inviteOne(p.id)}
+                    aria-label={`Invite ${p.name}`}
+                    className="mt-3 h-8 w-full rounded-[10px] border border-black bg-black text-[12px] font-medium text-white active:scale-95"
+                  >
+                    Invite
+                  </button>
+                ) : (
+                  <span className="mt-3 flex h-8 w-full items-center justify-center rounded-[10px] border border-[#E6E9EF] bg-white text-[12px] font-medium text-[#696B6F]">
+                    {p.state === "invited" ? "Invited" : "Joined"}
+                  </span>
+                )}
+              </div>
+            </li>
+          ))}
+          <li className="w-px shrink-0" aria-hidden />
+        </ul>
+      )}
+    </section>
   );
 }
