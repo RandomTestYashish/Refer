@@ -7,7 +7,8 @@ import { copyInviteLink } from "@/components/app/InviteKit";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { MoneyJar } from "@/components/refer/MoneyJar";
 import { MoneyTitle } from "@/components/refer/MoneyTitle";
-import { MilestoneCollection, useMilestones } from "@/components/refer/MilestoneCollection";
+import { useMilestones } from "@/components/refer/MilestoneCollection";
+import { MilestoneHero, TIER_TINT, useDefaultTier } from "@/components/refer/MilestoneHero";
 import { UnlockCelebration } from "@/components/refer/AchievementBadge";
 import iconSearch from "@/assets/refer/icon-search.svg";
 import iaCopy from "@/assets/refer/ia-copy.svg";
@@ -22,7 +23,7 @@ import { cn, inr } from "@/lib/utils";
 
 /**
  * A02 — Refer a App.
- * Milestones first → money-jar headline → one black CTA → share shortcuts → suggested contacts →
+ * Milestones hero first (featured badge on its own colour tint) → money-jar headline → one black CTA → share shortcuts → suggested contacts →
  * how it works → FAQs & T&C → footer.
  */
 export function LandingScreen() {
@@ -41,6 +42,9 @@ export function LandingScreen() {
   const [faqOpen, setFaqOpen] = useState<string>("");
   const [tncOpen, setTncOpen] = useState<string>("");
   const [scrolled, setScrolled] = useState(false);
+  const defaultTier = useDefaultTier();
+  const [tier, setTier] = useState(defaultTier);
+  useEffect(() => setTier(defaultTier), [defaultTier]);
 
   const { scrollY } = useScroll({ container: bodyRef });
   useMotionValueEvent(scrollY, "change", (y) => setScrolled(y > 8));
@@ -66,7 +70,8 @@ export function LandingScreen() {
     <Screen className="relative">
       {/* Header */}
       {/* Gen4 Top Nav · L1 · heading centred */}
-      <header className={cn("relative z-20 grid h-[72px] shrink-0 grid-cols-[40px_1fr_40px] items-center gap-3 border-b px-4 transition-colors", scrolled ? "bg-white" : "bg-[#FAF7F3]", scrolled ? "border-gen4-bg-200" : "border-transparent")}>
+      <header className={cn("relative z-20 grid h-[72px] shrink-0 grid-cols-[40px_1fr_40px] items-center gap-3 border-b px-4 transition-colors", scrolled ? "border-gen4-bg-200" : "border-transparent")}
+        style={{ backgroundColor: scrolled ? "#FFFFFF" : TIER_TINT[tier].top, transition: "background-color 0.5s" }}>
         <button onClick={back} aria-label="Back" className="flex size-10 items-center justify-center rounded-full text-refer-ink active:scale-90 active:bg-black/5">
           <ChevronLeft className="size-6" strokeWidth={1.8} />
         </button>
@@ -87,15 +92,12 @@ export function LandingScreen() {
 
       <ScreenBody ref={bodyRef} className="pb-4">
         {/* Milestones first: progress and badges lead the page */}
-        <section ref={milestonesRef} className="scroll-mt-4 bg-[#FAF7F3] px-5 pb-6 pt-4" aria-labelledby="ms-title" data-testid="milestones-first">
-          <SectionHead id="ms-title" action={{ label: "view all", onClick: () => navigate("a_milestones") }}>
-            Your milestones
-          </SectionHead>
-          <MilestoneCollection />
-        </section>
+        <div ref={milestonesRef} className="scroll-mt-4">
+          <MilestoneHero tier={tier} onTier={setTier} onViewAll={() => navigate("a_milestones")} />
+        </div>
 
         {/* Hero (money theme): the money jar, then the headline. 8px grid: 16 · jar 232 · 16 · title · 24 · pill · 8 */}
-        <section className="relative bg-[linear-gradient(180deg,#FAF7F3_0%,#FAF7F3_70%,#FFFFFF_100%)] pb-2 pt-4" aria-label={`Earn up to ${inr(rules.yearlyEarningCap)} a year`}>
+        <section className="relative bg-white pb-2 pt-4" aria-label={`Earn up to ${inr(rules.yearlyEarningCap)} a year`}>
           <div className="flex justify-center">
             <MoneyJar width={208} />
           </div>

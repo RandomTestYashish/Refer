@@ -99,7 +99,7 @@ function Emblem({ kind, color }: { kind: TierArt["emblem"]; color: string }) {
  * Drawn with real thickness: the sticker and the metal plate each have a side wall below them,
  * the emblem is embossed and the badge casts a soft contact shadow, so it reads as a 3D object.
  */
-export function TierBadge({ tier, status, size = 96, className }: { tier: TierId; status: TierStatus; size?: number; className?: string }) {
+export function TierBadge({ tier, status, size = 96, className, vivid = false }: { tier: TierId; status: TierStatus; size?: number; className?: string; vivid?: boolean }) {
   const uid = useId().replace(/:/g, "");
   const a = ART[tier];
   const locked = status === "locked";
@@ -111,8 +111,8 @@ export function TierBadge({ tier, status, size = 96, className }: { tier: TierId
         viewBox="-6 -6 132 152"
         className="size-full overflow-visible"
         style={{
-          filter: locked ? "grayscale(1) contrast(0.85) brightness(1.08)" : status === "pending" ? "saturate(0.75)" : undefined,
-          opacity: locked ? 0.6 : 1,
+          filter: vivid ? undefined : locked ? "grayscale(1) contrast(0.85) brightness(1.08)" : status === "pending" ? "saturate(0.75)" : undefined,
+          opacity: locked && !vivid ? 0.6 : 1,
         }}
         role="img"
         aria-label={`${tier} badge, ${status}`}
