@@ -93,7 +93,7 @@ export function LandingScreen() {
       <ScreenBody ref={bodyRef} className="pb-4">
         {/* Milestones first: progress and badges lead the page */}
         <div ref={milestonesRef} className="scroll-mt-4">
-          <MilestoneHero tier={tier} onTier={setTier} onViewAll={() => navigate("a_milestones")} />
+          <MilestoneHero tier={tier} onTier={setTier} />
         </div>
 
         {/* Hero (money theme): the money jar, then the headline. 8px grid: 16 · jar 232 · 16 · title · 24 · pill · 8 */}

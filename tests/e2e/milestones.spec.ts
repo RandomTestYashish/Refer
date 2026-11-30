@@ -14,12 +14,17 @@ test.describe("Milestones", () => {
     for (const id of ALL) await expect(ui(page).getByTestId(`shelf-${id}`)).toHaveAttribute("data-status", "locked");
     await expect(ui(page).getByTestId("badge-bronze")).toHaveCount(0);
     const hero = ui(page).getByTestId("milestones-first");
-    await expect(ui(page).getByTestId("milestone-summary")).toContainText("0 of 4 badges");
-    await expect(hero).toContainText("₹25 reward");
+    await expect(ui(page).getByTestId("milestone-summary")).toHaveCount(0);
+    const zero = ui(page).getByTestId("milestone-zero");
+    await expect(zero).toContainText("Start your collection");
+    await expect(zero).toContainText("Unlock your first badge");
+    await expect(zero).toContainText("Bronze · ₹25 reward");
     await expect(hero).toContainText("1 more successful referral to unlock Bronze.");
-    await expect(hero).toContainText("Next: Silver at 5 referrals");
+    await expect(hero).toContainText("Collect all 4 badges every month");
     await ui(page).getByTestId("shelf-silver").click();
+    await expect(ui(page).getByTestId("milestone-zero")).toHaveCount(0);
     await expect(hero).toContainText("Reward to be announced");
+    await expect(hero).toContainText("Next: Gold at 15 referrals");
     await ui(page).getByTestId("shelf-platinum").click();
     await expect(hero).toContainText("₹200 reward");
   });
@@ -46,7 +51,6 @@ test.describe("Milestones", () => {
   test("monthly boundary: progress stops at Platinum", async ({ page }) => {
     await milestonesScreen(page, { pastSuccesses: 42, celebrated: ALL });
     for (const id of ALL) await expect(ui(page).getByTestId(`shelf-${id}`)).toHaveAttribute("data-status", "earned");
-    await expect(ui(page).getByTestId("milestone-summary")).toContainText("4 of 4 badges");
     await expect(ui(page).getByTestId("milestones-first")).toHaveAttribute("data-tier", "platinum");
     await expect(ui(page).getByTestId("milestones-first")).toContainText("30 / 30");
   });
