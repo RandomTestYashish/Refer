@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
   AnimatePresence,
   animate,
@@ -67,9 +67,15 @@ const STATUS_COPY = {
 export function MilestoneHero({
   tier,
   onTier,
+  lead,
+  compact = false,
 }: {
   tier: TierId;
   onTier: (t: TierId) => void;
+  /** Content shown first on the tint (the landing page puts the value proposition here). */
+  lead?: ReactNode;
+  /** Smaller badge so value proposition + milestones fit the first fold. */
+  compact?: boolean;
 }) {
   const { ms, count, inProgress, statuses, earned } = useMilestones();
   const reduce = useReducedMotion();
@@ -114,11 +120,27 @@ export function MilestoneHero({
       data-testid="milestones-first"
       data-tier={tier}
     >
+      {lead && (
+        <>
+          <div className="relative">{lead}</div>
+          {/* Links the money promise to the badges below */}
+          <p
+            className="relative mx-auto mt-4 flex max-w-[320px] items-center gap-2 text-[10px] font-bold uppercase leading-[14px] tracking-[0.8px]"
+            style={{ color: tint.ink }}
+            data-testid="value-link"
+          >
+            <span className="h-px min-w-4 flex-1" style={{ background: tint.bar, opacity: 0.35 }} aria-hidden />
+            Every referral moves you up a badge
+            <span className="h-px min-w-4 flex-1" style={{ background: tint.bar, opacity: 0.35 }} aria-hidden />
+          </p>
+        </>
+      )}
+
       {/* Featured badge */}
-      <div className="relative flex h-[208px] items-center justify-center">
+      <div className={cn("relative flex items-center justify-center", compact ? "h-[164px]" : "h-[208px]")}>
         <motion.span
           aria-hidden
-          className="absolute size-[220px] rounded-full blur-[30px]"
+          className={cn("absolute rounded-full blur-[30px]", compact ? "size-[180px]" : "size-[220px]")}
           animate={{
             background: `radial-gradient(circle, ${tint.glow} 0%, rgba(255,255,255,0) 70%)`,
             scale: reduce ? 1 : [1, 1.06, 1],
@@ -131,7 +153,7 @@ export function MilestoneHero({
         {/* soft rays */}
         <span
           aria-hidden
-          className="absolute size-[260px] rounded-full opacity-40"
+          className={cn("absolute rounded-full opacity-40", compact ? "size-[210px]" : "size-[260px]")}
           style={{
             background: `repeating-conic-gradient(from 0deg, ${tint.glow} 0deg 6deg, transparent 6deg 24deg)`,
             maskImage: "radial-gradient(circle, #000 30%, transparent 70%)",
@@ -168,7 +190,7 @@ export function MilestoneHero({
             whileTap={{ scale: 0.94 }}
           >
             <motion.span className="block" style={{ rotateY: spin }}>
-              <TierBadge tier={m.id} status={status} size={156} vivid />
+              <TierBadge tier={m.id} status={status} size={compact ? 116 : 156} vivid />
             </motion.span>
           </motion.button>
         </AnimatePresence>
@@ -250,7 +272,7 @@ export function MilestoneHero({
       </div>
 
       {/* Badge shelf */}
-      <div className="relative mx-auto mt-5 w-full max-w-[335px]">
+      <div className={cn("relative mx-auto w-full max-w-[335px]", compact ? "mt-4" : "mt-5")}>
         <span
           className="absolute left-[12%] right-[12%] top-[28px] h-[3px] rounded-full bg-white/80"
           aria-hidden

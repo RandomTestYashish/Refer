@@ -8,6 +8,16 @@ test.describe("Supporting sections & quality", () => {
     await expect(ui(page).getByTestId("social-proof")).toHaveCount(0);
   });
 
+  test("first fold: value proposition sits on the milestone hero, linked to the badges", async ({ page }) => {
+    await landing(page);
+    const hero = ui(page).getByTestId("milestones-first");
+    await expect(hero.getByTestId("value-prop")).toContainText("Earn up to");
+    await expect(hero.getByTestId("value-prop")).toContainText("a year by inviting friends");
+    await expect(hero.getByTestId("reward-split")).toBeVisible();
+    await expect(hero.getByTestId("value-link")).toContainText("Every referral moves you up a badge");
+    await expect(ui(page).getByTestId("featured-badge")).toBeInViewport();
+  });
+
   test("milestones come first, suggested contacts follow the share options", async ({ page }) => {
     await landing(page);
     const order = await page.evaluate(() =>

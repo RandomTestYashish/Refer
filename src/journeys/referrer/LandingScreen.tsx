@@ -5,7 +5,6 @@ import { BadgeIndianRupee, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, L
 import { Screen, ScreenBody } from "@/components/app/primitives";
 import { copyInviteLink } from "@/components/app/InviteKit";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { MoneyJar } from "@/components/refer/MoneyJar";
 import { MoneyTitle } from "@/components/refer/MoneyTitle";
 import { useMilestones } from "@/components/refer/MilestoneCollection";
 import { MilestoneHero, TIER_TINT, useDefaultTier } from "@/components/refer/MilestoneHero";
@@ -91,25 +90,26 @@ export function LandingScreen() {
       </AnimatePresence>
 
       <ScreenBody ref={bodyRef} className="pb-4">
-        {/* Milestones first: progress and badges lead the page */}
+        {/* First fold: value proposition, linked straight to the milestones (same tint) */}
         <div ref={milestonesRef} className="scroll-mt-4">
-          <MilestoneHero tier={tier} onTier={setTier} />
+          <MilestoneHero
+            tier={tier}
+            onTier={setTier}
+            compact
+            lead={
+              <section aria-label={`Earn up to ${inr(rules.yearlyEarningCap)} a year`} data-testid="value-prop">
+                <MoneyTitle amount={rules.yearlyEarningCap} className="px-1" />
+                <p className="mx-auto mt-4 flex h-8 w-fit items-center gap-2 rounded-full border border-[#E8E1D6] bg-white px-4 text-[12px] leading-[16px] text-[#4A4743] shadow-[0_4px_12px_rgba(90,70,45,0.08)]" data-testid="reward-split">
+                  <span className="size-1.5 rounded-full bg-[#6FAE3E]" aria-hidden />
+                  <b className="font-bold text-[#262421]">{inr(rules.referrerReward)}</b> for you · <b className="font-bold text-[#262421]">{inr(rules.friendReward)} + {rules.friendDataBenefit}</b> for them
+                </p>
+              </section>
+            }
+          />
         </div>
 
-        {/* Hero (money theme): the money jar, then the headline. 8px grid: 16 · jar 232 · 16 · title · 24 · pill · 8 */}
-        <section className="relative bg-white pb-2 pt-4" aria-label={`Earn up to ${inr(rules.yearlyEarningCap)} a year`}>
-          <div className="flex justify-center">
-            <MoneyJar width={208} />
-          </div>
-          <MoneyTitle amount={rules.yearlyEarningCap} className="mt-4 px-6" />
-          <p className="mx-auto mt-6 flex h-8 w-fit items-center gap-2 rounded-full border border-[#E8E1D6] bg-white px-4 text-[12px] leading-[16px] text-[#4A4743] shadow-[0_4px_12px_rgba(90,70,45,0.08)]" data-testid="reward-split">
-            <span className="size-1.5 rounded-full bg-[#6FAE3E]" aria-hidden />
-            <b className="font-bold text-[#262421]">{inr(rules.referrerReward)}</b> for you · <b className="font-bold text-[#262421]">{inr(rules.friendReward)} + {rules.friendDataBenefit}</b> for them
-          </p>
-        </section>
-
         {/* Primary action */}
-        <section className="mt-6 px-4" aria-label="Invite a friend">
+        <section className="mt-2 px-4" aria-label="Invite a friend">
           <motion.button
             whileTap={{ scale: 0.985 }}
             onClick={() => {
