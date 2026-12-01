@@ -11,6 +11,15 @@
       "path": ""
     },
     {
+      "slug": "card",
+      "name": "Card \u00b7 Figma",
+      "branch": "card",
+      "sha": "fe8ddd9",
+      "date": "2026-12-01",
+      "summary": "Figma 'for claude' frames: gift card landing, Select Contacts, envelope + Invitation sent",
+      "path": "variants/card/"
+    },
+    {
       "slug": "refer-milestones-first",
       "name": "Milestones first",
       "branch": "refer-milestones-first",
@@ -21,7 +30,7 @@
     },
     {
       "slug": "refer-card-white",
-      "name": "Refer card · white",
+      "name": "Refer card \u00b7 white",
       "branch": "refer-card-white",
       "sha": "385ef37",
       "date": "2026-11-28",
@@ -34,21 +43,21 @@
       "branch": "refer-card",
       "sha": "8a10d11",
       "date": "2026-11-28",
-      "summary": "Home 'Curated for you' refer banner in the story style: black card, red glow, 3D Airtel logo with the logo family, Win up to ₹5,000",
+      "summary": "Home 'Curated for you' refer banner in the story style: black card, red glow, 3D Airtel logo with the logo family, Win up to \u20b95,000",
       "path": "variants/refer-card/"
     },
     {
       "slug": "refer-card-2",
-      "name": "Refer card 2 · brand reds",
+      "name": "Refer card 2 \u00b7 brand reds",
       "branch": "refer-card-2",
       "sha": "34575fb",
       "date": "2026-11-27",
-      "summary": "Refer hero: Gen4 brand reds for icon, radial, ₹5,000 and wash; reward split chip highlights ₹25 for you",
+      "summary": "Refer hero: Gen4 brand reds for icon, radial, \u20b95,000 and wash; reward split chip highlights \u20b925 for you",
       "path": "variants/refer-card-2/"
     },
     {
       "slug": "claude-refer-home-figma",
-      "name": "Refer home · Figma",
+      "name": "Refer home \u00b7 Figma",
       "branch": "claude/refer-home-figma",
       "sha": "6b70ccb",
       "date": "2026-11-26",
@@ -57,7 +66,7 @@
     },
     {
       "slug": "prompt-2",
-      "name": "Prompt 2 · Pull, Aim & Invite",
+      "name": "Prompt 2 \u00b7 Pull, Aim & Invite",
       "branch": "prompt-2",
       "sha": "38330ba",
       "date": "2026-11-26",
@@ -75,7 +84,7 @@
     },
     {
       "slug": "enhance-2",
-      "name": "Enhance 2 · neutral theme",
+      "name": "Enhance 2 \u00b7 neutral theme",
       "branch": "enhance-2",
       "sha": "ed91c5a",
       "date": "2026-11-24",
@@ -84,7 +93,7 @@
     },
     {
       "slug": "enhancement-2",
-      "name": "Enhancement 2 · 3D gift",
+      "name": "Enhancement 2 \u00b7 3D gift",
       "branch": "enhancement-2",
       "sha": "d56c61c",
       "date": "2026-11-20",
@@ -93,7 +102,7 @@
     },
     {
       "slug": "enhancement-3",
-      "name": "Enhancement 3 · Ember",
+      "name": "Enhancement 3 \u00b7 Ember",
       "branch": "enhancement-3",
       "sha": "9fd46b4",
       "date": "2026-11-20",
@@ -102,7 +111,7 @@
     },
     {
       "slug": "claude-wizardly-fermat-rj353i",
-      "name": "Gen4 Foundations · wizardly-fermat",
+      "name": "Gen4 Foundations \u00b7 wizardly-fermat",
       "branch": "claude/wizardly-fermat-rj353i",
       "sha": "daf7717",
       "date": "2026-11-18",
@@ -111,7 +120,7 @@
     },
     {
       "slug": "claude-keen-bardeen-2j7924",
-      "name": "Gen4 Foundations · keen-bardeen",
+      "name": "Gen4 Foundations \u00b7 keen-bardeen",
       "branch": "claude/keen-bardeen-2j7924",
       "sha": "daf7717",
       "date": "2026-11-18",
