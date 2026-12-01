@@ -205,41 +205,6 @@ function Divider({ src, className }: { src: string; className?: string }) {
   );
 }
 
-/** Ambient particles around the gift card: fixed positions (relative to the card box) so the layout is stable. */
-const PARTICLES = [
-  { x: -26, y: 18, s: 6, kind: "spark", c: "#E03E43", d: 0 },
-  { x: -14, y: 92, s: 4, kind: "dot", c: "#F9C9CB", d: 0.8 },
-  { x: -34, y: 150, s: 8, kind: "spark", c: "#FFC3C5", d: 1.6 },
-  { x: -18, y: 214, s: 5, kind: "dot", c: "#E03E43", d: 2.3 },
-  { x: -30, y: 262, s: 4, kind: "dot", c: "#F0D2D3", d: 0.4 },
-  { x: 214, y: 6, s: 5, kind: "dot", c: "#F9C9CB", d: 1.2 },
-  { x: 224, y: 64, s: 8, kind: "spark", c: "#E03E43", d: 2 },
-  { x: 210, y: 128, s: 4, kind: "dot", c: "#FFC3C5", d: 0.2 },
-  { x: 230, y: 188, s: 6, kind: "spark", c: "#F9C9CB", d: 1.4 },
-  { x: 212, y: 246, s: 5, kind: "dot", c: "#E03E43", d: 2.6 },
-  { x: 40, y: -22, s: 5, kind: "spark", c: "#FFC3C5", d: 1 },
-  { x: 150, y: -18, s: 4, kind: "dot", c: "#E03E43", d: 2.8 },
-  { x: 96, y: -30, s: 6, kind: "dot", c: "#F0D2D3", d: 0.6 },
-  { x: 24, y: 276, s: 4, kind: "dot", c: "#F9C9CB", d: 1.8 },
-  { x: 170, y: 280, s: 6, kind: "spark", c: "#E03E43", d: 0.9 },
-] as const;
-
-function Particle({ kind, s, c }: { kind: "spark" | "dot"; s: number; c: string }) {
-  if (kind === "dot") return <span className="block rounded-full" style={{ width: s, height: s, background: c, boxShadow: `0 0 ${s * 1.5}px ${c}` }} />;
-  return (
-    <svg width={s * 2} height={s * 2} viewBox="0 0 20 20" style={{ filter: `drop-shadow(0 0 ${s / 2}px ${c})` }}>
-      <path d="M10 0C10.8 6 14 9.2 20 10C14 10.8 10.8 14 10 20C9.2 14 6 10.8 0 10C6 9.2 9.2 6 10 0Z" fill={c} />
-    </svg>
-  );
-}
-
-/** Burst of particles fired from the logo when it flips. */
-const BURST = Array.from({ length: 12 }, (_, i) => {
-  const a = (i / 12) * Math.PI * 2;
-  const r = 70 + (i % 3) * 14;
-  return { x: Math.cos(a) * r, y: Math.sin(a) * r, c: ["#E03E43", "#F9C9CB", "#FFC3C5"][i % 3], s: 4 + (i % 3) * 2, kind: i % 2 ? "dot" : "spark" } as const;
-});
-
 /** One face of the Airtel logo coin (front and back are the same art). */
 function LogoFace({ back }: { back?: boolean }) {
   return (
@@ -255,12 +220,10 @@ function LogoFace({ back }: { back?: boolean }) {
 /** Figma "Gift card": 198 × 261, white→blush gradient, Airtel icon, "Give your friend AIRTEL APP". Tap the logo to flip it. */
 function GiftCard({ className, onClick }: { className?: string; onClick: () => void }) {
   const [turns, setTurns] = useState(0);
-  const [burst, setBurst] = useState(0);
   const flip = (e: React.MouseEvent | React.KeyboardEvent) => {
     e.stopPropagation();
     haptic([6, 30, 6]);
     setTurns((t) => t + 1);
-    setBurst((b) => b + 1);
   };
   const open = () => {
     haptic(8);
@@ -269,20 +232,6 @@ function GiftCard({ className, onClick }: { className?: string; onClick: () => v
 
   return (
     <div className={cn("relative h-[261.36px] w-[198px] shrink-0", className)}>
-      {/* Ambient particles */}
-      {PARTICLES.map((p, i) => (
-        <motion.span
-          key={i}
-          className="pointer-events-none absolute"
-          style={{ left: p.x, top: p.y }}
-          animate={{ y: [0, -10, 0], opacity: [0.5, 1, 0.5], scale: [0.8, 1.15, 0.8], rotate: p.kind === "spark" ? [0, 90, 0] : 0 }}
-          transition={{ duration: 3.2 + (i % 4) * 0.6, delay: p.d, repeat: Infinity, ease: "easeInOut" }}
-          aria-hidden
-        >
-          <Particle kind={p.kind} s={p.s * 1.6} c={p.c} />
-        </motion.span>
-      ))}
-
       <motion.div
         role="button"
         tabIndex={0}
@@ -299,7 +248,7 @@ function GiftCard({ className, onClick }: { className?: string; onClick: () => v
           className="pointer-events-none absolute inset-0 rounded-[24px]"
           style={{
             backgroundImage:
-              "linear-gradient(143.87deg, #FFFFFF 34.85%, #F4F2F2 75.46%, #F0D2D3 127.37%, #F9C9CB 172.8%, #F9C9CB 218.22%, #FFC3C5 257.15%, #FFC3C5 289.6%)",
+              "linear-gradient(143.87deg, #FFFFFF 34.85%, #F7F6F6 75.46%, #F2F1F1 100%)",
           }}
         />
         {/* Sheen sweeping across the card */}
@@ -314,23 +263,6 @@ function GiftCard({ className, onClick }: { className?: string; onClick: () => v
 
         {/* Logo coin: tap to flip; the back shows the same logo */}
         <span className="absolute left-[48.5px] top-[44.53px] size-[99px]" style={{ perspective: 600 }}>
-          {/* Particle burst on each flip */}
-          <AnimatePresence>
-            {burst > 0 &&
-              BURST.map((p, i) => (
-                <motion.span
-                  key={`${burst}-${i}`}
-                  className="pointer-events-none absolute left-1/2 top-1/2 z-10"
-                  initial={{ x: 0, y: 0, opacity: 1, scale: 0.4 }}
-                  animate={{ x: p.x, y: p.y, opacity: [1, 1, 0], scale: 1.4 }}
-                  transition={{ duration: 0.9, ease: "easeOut" }}
-                  onAnimationComplete={() => i === BURST.length - 1 && setBurst(0)}
-                  aria-hidden
-                >
-                  <Particle kind={p.kind} s={p.s * 1.4} c={p.c} />
-                </motion.span>
-              ))}
-          </AnimatePresence>
           <motion.button
             type="button"
             onClick={flip}
