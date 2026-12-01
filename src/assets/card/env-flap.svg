@@ -1,0 +1,22 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="135.756" height="49.9913" viewBox="0 0 135.756 49.9913" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Group">
+<mask id="mask0_0_6" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="136" height="50">
+<path id="Vector" d="M0 49.9913H135.756L74.299 2.29318C70.0184 -0.764393 65.7378 -0.764393 61.4572 2.29318L0 49.9913Z" fill="white"/>
+</mask>
+<g mask="url(#mask0_0_6)">
+<path id="Vector_2" d="M170.315 24.5684L71.727 -74.0201L-26.8615 24.5684L71.727 123.157L170.315 24.5684Z" fill="url(#pattern0_0_6)"/>
+</g>
+</g>
+<defs>
+<pattern id="pattern0_0_6" patternUnits="userSpaceOnUse" patternTransform="matrix(5.18887 5.18887 -5.18887 5.18887 71.727 -74.0201)" preserveAspectRatio="none" viewBox="0 0 16 16" width="1" height="1">
+<g id="pattern0_0_6_inner">
+<g id="Frame" clip-path="url(#clip0_0_6)">
+<path id="Vector_3" d="M16 0H0V16H16V0Z" fill="#80232C"/>
+<path id="Vector_4" d="M8 0H0V16H8V0Z" fill="#8F2A33"/>
+</g>
+</g>
+</pattern><clipPath id="clip0_0_6">
+<rect width="16" height="16" fill="white"/>
+</clipPath>
+</defs>
+</svg>

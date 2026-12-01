@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { BookUser, EyeOff, Link2, Lock, Settings, ShieldCheck, UserX } from "lucide-react";
+import { BookUser, EyeOff, Link2, Loader2, Lock, Settings, ShieldCheck } from "lucide-react";
+import backIcon from "@/assets/card/back-plain.svg";
+import userX from "@/assets/card/user-x.svg";
 import { AppBar, Screen, ScreenBody, ScreenFooter } from "@/components/app/primitives";
-import { ErrorState } from "@/components/app/ErrorState";
 import { Button } from "@/components/ui/button";
 import { useProto } from "@/store/useProto";
 
@@ -28,33 +29,62 @@ export function PermissionScreen({ params }: { params?: Record<string, string> }
   if (denied)
     return (
       <Screen>
-        <AppBar title="Invite friends" />
-        <ErrorState
-          icon={<UserX />}
-          tone="warning"
-          title="Contacts access denied"
-          body={
-            <>
-              Airtel can't see your contacts, so we can't show them here. You can turn access on in Settings, or share your invite link
-              manually instead.
-            </>
-          }
-          primary={{
-            label: "Open Settings",
-            loading: opening,
-            onClick: () => {
-              setOpening(true);
-              setTimeout(() => {
-                setOpening(false);
-                setGranted(true);
-                replace("a_contacts");
-              }, 900);
-            },
-          }}
-          secondary={{ label: "Share link manually", onClick: () => navigate("a_preview", { mode: "manual" }) }}
-          tertiary={{ label: "Not now", onClick: () => useProto.getState().back() }}
-        >
-        </ErrorState>
+        {/* Figma "04b Contacts access denied" */}
+        <header className="grid h-[72px] shrink-0 grid-cols-[40px_1fr_40px] items-center gap-3 bg-white px-4">
+          <button onClick={() => useProto.getState().back()} aria-label="Back" className="flex size-10 items-center justify-center rounded-full active:scale-90 active:bg-black/5">
+            <img src={backIcon} alt="" className="size-6" />
+          </button>
+          <h1 className="text-center text-[20px] font-bold leading-[22px] text-[#292C31]">Invite friends</h1>
+          <span aria-hidden />
+        </header>
+        <div className="flex min-h-0 flex-1 flex-col" data-testid="contacts-denied">
+          <div className="flex flex-1 flex-col items-center justify-center px-7 text-center">
+            <motion.div
+              initial={{ scale: 0.6, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ type: "spring", stiffness: 380, damping: 20 }}
+              className="mb-5 flex size-[76px] items-center justify-center rounded-full bg-[#FFF0B8]"
+            >
+              <motion.img src={userX} alt="" className="size-9" animate={{ rotate: [0, -8, 8, -4, 0] }} transition={{ delay: 0.3, duration: 0.6 }} />
+            </motion.div>
+            <h2 className="text-[24px] font-bold leading-[32px] text-[#2A2D32]">Contacts access denied</h2>
+            <p className="mt-2 w-[319px] text-[14px] leading-[21px] text-[#696B6F]">
+              Airtel can't see your contacts, so we can't show them here. You can turn access on in Settings, or share your invite link manually instead.
+            </p>
+          </div>
+          <div className="flex flex-col gap-2 px-5 pb-[34px]">
+            <motion.button
+              whileTap={{ scale: 0.985 }}
+              disabled={opening}
+              onClick={() => {
+                setOpening(true);
+                setTimeout(() => {
+                  setOpening(false);
+                  setGranted(true);
+                  replace("a_contacts");
+                }, 900);
+              }}
+              className="flex h-14 w-full items-center justify-center gap-2 rounded-[16px] border border-black bg-black text-[14px] font-medium leading-[16px] text-white"
+            >
+              {opening && <Loader2 className="size-4 animate-spin" />}
+              {opening ? "Opening Settings…" : "Open Settings"}
+            </motion.button>
+            <motion.button
+              whileTap={{ scale: 0.985 }}
+              onClick={() => navigate("a_preview", { mode: "manual" })}
+              className="flex h-14 w-full items-center justify-center rounded-[16px] border border-[#E6E9EF] bg-white text-[14px] font-medium leading-[16px] text-[#485B76]"
+            >
+              Share link manually
+            </motion.button>
+            <motion.button
+              whileTap={{ scale: 0.985 }}
+              onClick={() => useProto.getState().back()}
+              className="flex h-12 w-full items-center justify-center rounded-[12px] border border-[#E6E9EF] bg-white text-[14px] font-medium leading-[16px] text-[#485B76]"
+            >
+              Not now
+            </motion.button>
+          </div>
+        </div>
       </Screen>
     );
 

@@ -3,7 +3,8 @@ import { MotionConfig } from "framer-motion";
 import { X } from "lucide-react";
 import { PhoneFrame } from "@/components/device/PhoneFrame";
 import { ScreenStage } from "@/components/device/ScreenStage";
-import { ContactsPrompt } from "@/components/refer/ContactsPrompt";
+import { ContactsPrompt, useStartInvite } from "@/components/refer/ContactsPrompt";
+import { InviteSentOverlay } from "@/components/card/InviteSent";
 import { StatusToneContext } from "@/components/device/statusTone";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -38,6 +39,7 @@ export default function App() {
                 <PhoneFrame statusTone={tone} overlay={<Toaster />}>
                   <ScreenStage />
                   <ContactsPrompt />
+                  <InviteMoreOverlay />
                 </PhoneFrame>
               </StatusToneContext.Provider>
             </main>
@@ -59,4 +61,9 @@ export default function App() {
       </TooltipProvider>
     </MotionConfig>
   );
+}
+
+function InviteMoreOverlay() {
+  const invite = useStartInvite();
+  return <InviteSentOverlay onInviteMore={invite} />;
 }
