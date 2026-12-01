@@ -205,52 +205,161 @@ function Divider({ src, className }: { src: string; className?: string }) {
   );
 }
 
-/** Figma "Gift card": 198 × 261, white→blush gradient, Airtel icon, "Give your friend AIRTEL APP". */
-function GiftCard({ className, onClick }: { className?: string; onClick: () => void }) {
+/** Ambient particles around the gift card: fixed positions (relative to the card box) so the layout is stable. */
+const PARTICLES = [
+  { x: -26, y: 18, s: 6, kind: "spark", c: "#E03E43", d: 0 },
+  { x: -14, y: 92, s: 4, kind: "dot", c: "#F9C9CB", d: 0.8 },
+  { x: -34, y: 150, s: 8, kind: "spark", c: "#FFC3C5", d: 1.6 },
+  { x: -18, y: 214, s: 5, kind: "dot", c: "#E03E43", d: 2.3 },
+  { x: -30, y: 262, s: 4, kind: "dot", c: "#F0D2D3", d: 0.4 },
+  { x: 214, y: 6, s: 5, kind: "dot", c: "#F9C9CB", d: 1.2 },
+  { x: 224, y: 64, s: 8, kind: "spark", c: "#E03E43", d: 2 },
+  { x: 210, y: 128, s: 4, kind: "dot", c: "#FFC3C5", d: 0.2 },
+  { x: 230, y: 188, s: 6, kind: "spark", c: "#F9C9CB", d: 1.4 },
+  { x: 212, y: 246, s: 5, kind: "dot", c: "#E03E43", d: 2.6 },
+  { x: 40, y: -22, s: 5, kind: "spark", c: "#FFC3C5", d: 1 },
+  { x: 150, y: -18, s: 4, kind: "dot", c: "#E03E43", d: 2.8 },
+  { x: 96, y: -30, s: 6, kind: "dot", c: "#F0D2D3", d: 0.6 },
+  { x: 24, y: 276, s: 4, kind: "dot", c: "#F9C9CB", d: 1.8 },
+  { x: 170, y: 280, s: 6, kind: "spark", c: "#E03E43", d: 0.9 },
+] as const;
+
+function Particle({ kind, s, c }: { kind: "spark" | "dot"; s: number; c: string }) {
+  if (kind === "dot") return <span className="block rounded-full" style={{ width: s, height: s, background: c, boxShadow: `0 0 ${s * 1.5}px ${c}` }} />;
   return (
-    <motion.button
-      onClick={() => {
-        haptic(8);
-        onClick();
-      }}
-      aria-label="Give your friend the Airtel app — invite friends"
-      className={cn("relative h-[261.36px] w-[198px] shrink-0 rounded-[24px] border border-white text-left shadow-[0_18px_34px_rgba(70,40,40,0.14),0_4px_12px_rgba(40,30,30,0.05)]", className)}
-      animate={{ y: [0, -5, 0], rotate: [0, -0.6, 0] }}
-      transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-      whileTap={{ scale: 0.96, rotate: 0 }}
-      data-testid="gift-card"
-    >
-      <span
-        className="pointer-events-none absolute inset-0 rounded-[24px]"
-        style={{
-          backgroundImage:
-            "linear-gradient(143.87deg, #FFFFFF 34.85%, #F4F2F2 75.46%, #F0D2D3 127.37%, #F9C9CB 172.8%, #F9C9CB 218.22%, #FFC3C5 257.15%, #FFC3C5 289.6%)",
-        }}
-      />
-      {/* Sheen sweeping across the card */}
-      <span className="pointer-events-none absolute inset-0 overflow-hidden rounded-[24px]" aria-hidden>
-        <motion.span
-          className="absolute -inset-y-4 w-16 -skew-x-12 bg-gradient-to-r from-transparent via-white/70 to-transparent"
-          initial={{ x: -120 }}
-          animate={{ x: 260 }}
-          transition={{ duration: 1.6, repeat: Infinity, repeatDelay: 3.4, ease: "easeInOut" }}
-        />
-      </span>
-      <img src={giftIconBg} alt="" className="absolute left-[48.5px] top-[44.53px] size-[99px]" />
-      <span className="absolute left-[48.5px] top-[44.53px] flex size-[99px] items-center justify-center">
+    <svg width={s * 2} height={s * 2} viewBox="0 0 20 20" style={{ filter: `drop-shadow(0 0 ${s / 2}px ${c})` }}>
+      <path d="M10 0C10.8 6 14 9.2 20 10C14 10.8 10.8 14 10 20C9.2 14 6 10.8 0 10C6 9.2 9.2 6 10 0Z" fill={c} />
+    </svg>
+  );
+}
+
+/** Burst of particles fired from the logo when it flips. */
+const BURST = Array.from({ length: 12 }, (_, i) => {
+  const a = (i / 12) * Math.PI * 2;
+  const r = 70 + (i % 3) * 14;
+  return { x: Math.cos(a) * r, y: Math.sin(a) * r, c: ["#E03E43", "#F9C9CB", "#FFC3C5"][i % 3], s: 4 + (i % 3) * 2, kind: i % 2 ? "dot" : "spark" } as const;
+});
+
+/** One face of the Airtel logo coin (front and back are the same art). */
+function LogoFace({ back }: { back?: boolean }) {
+  return (
+    <span className="absolute inset-0" style={{ backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden", transform: back ? "rotateY(180deg)" : undefined }}>
+      <img src={giftIconBg} alt="" className="absolute inset-0 size-[99px]" />
+      <span className="absolute inset-0 flex items-center justify-center">
         <img src={giftIconLogo} alt="" className="size-[49.5px]" />
       </span>
-      <span
-        className="absolute left-1/2 top-[183.13px] -translate-x-1/2 whitespace-nowrap text-center text-[9.5px] font-bold uppercase leading-[12px] tracking-[1.52px] text-[#6E5F5E]"
-        style={{ fontFamily: "'Figtree', 'Inter', sans-serif" }}
+    </span>
+  );
+}
+
+/** Figma "Gift card": 198 × 261, white→blush gradient, Airtel icon, "Give your friend AIRTEL APP". Tap the logo to flip it. */
+function GiftCard({ className, onClick }: { className?: string; onClick: () => void }) {
+  const [turns, setTurns] = useState(0);
+  const [burst, setBurst] = useState(0);
+  const flip = (e: React.MouseEvent | React.KeyboardEvent) => {
+    e.stopPropagation();
+    haptic([6, 30, 6]);
+    setTurns((t) => t + 1);
+    setBurst((b) => b + 1);
+  };
+  const open = () => {
+    haptic(8);
+    onClick();
+  };
+
+  return (
+    <div className={cn("relative h-[261.36px] w-[198px] shrink-0", className)}>
+      {/* Ambient particles */}
+      {PARTICLES.map((p, i) => (
+        <motion.span
+          key={i}
+          className="pointer-events-none absolute"
+          style={{ left: p.x, top: p.y }}
+          animate={{ y: [0, -10, 0], opacity: [0.5, 1, 0.5], scale: [0.8, 1.15, 0.8], rotate: p.kind === "spark" ? [0, 90, 0] : 0 }}
+          transition={{ duration: 3.2 + (i % 4) * 0.6, delay: p.d, repeat: Infinity, ease: "easeInOut" }}
+          aria-hidden
+        >
+          <Particle kind={p.kind} s={p.s * 1.6} c={p.c} />
+        </motion.span>
+      ))}
+
+      <motion.div
+        role="button"
+        tabIndex={0}
+        onClick={open}
+        onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), open())}
+        aria-label="Give your friend the Airtel app — invite friends"
+        className="absolute inset-0 cursor-pointer rounded-[24px] border border-white text-left shadow-[0_18px_34px_rgba(70,40,40,0.14),0_4px_12px_rgba(40,30,30,0.05)] outline-none focus-visible:ring-2 focus-visible:ring-[#075EE8]"
+        animate={{ y: [0, -5, 0], rotate: [0, -0.6, 0] }}
+        transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+        whileTap={{ scale: 0.97, rotate: 0 }}
+        data-testid="gift-card"
       >
-        Give your friend
-      </span>
-      <span className="absolute left-[-1px] top-[201.34px] flex w-[198px] justify-center">
-        <span className="bg-gradient-to-b from-[#1C1716] to-[#82181C] bg-clip-text text-center text-[24px] font-extrabold uppercase leading-[32px] text-transparent">Airtel app</span>
-      </span>
-      <span className="pointer-events-none absolute inset-0 rounded-[inherit] shadow-[inset_2px_4px_9px_rgba(90,70,70,0.1)]" />
-    </motion.button>
+        <span
+          className="pointer-events-none absolute inset-0 rounded-[24px]"
+          style={{
+            backgroundImage:
+              "linear-gradient(143.87deg, #FFFFFF 34.85%, #F4F2F2 75.46%, #F0D2D3 127.37%, #F9C9CB 172.8%, #F9C9CB 218.22%, #FFC3C5 257.15%, #FFC3C5 289.6%)",
+          }}
+        />
+        {/* Sheen sweeping across the card */}
+        <span className="pointer-events-none absolute inset-0 overflow-hidden rounded-[24px]" aria-hidden>
+          <motion.span
+            className="absolute -inset-y-4 w-16 -skew-x-12 bg-gradient-to-r from-transparent via-white/70 to-transparent"
+            initial={{ x: -120 }}
+            animate={{ x: 260 }}
+            transition={{ duration: 1.6, repeat: Infinity, repeatDelay: 3.4, ease: "easeInOut" }}
+          />
+        </span>
+
+        {/* Logo coin: tap to flip; the back shows the same logo */}
+        <span className="absolute left-[48.5px] top-[44.53px] size-[99px]" style={{ perspective: 600 }}>
+          {/* Particle burst on each flip */}
+          <AnimatePresence>
+            {burst > 0 &&
+              BURST.map((p, i) => (
+                <motion.span
+                  key={`${burst}-${i}`}
+                  className="pointer-events-none absolute left-1/2 top-1/2 z-10"
+                  initial={{ x: 0, y: 0, opacity: 1, scale: 0.4 }}
+                  animate={{ x: p.x, y: p.y, opacity: [1, 1, 0], scale: 1.4 }}
+                  transition={{ duration: 0.9, ease: "easeOut" }}
+                  onAnimationComplete={() => i === BURST.length - 1 && setBurst(0)}
+                  aria-hidden
+                >
+                  <Particle kind={p.kind} s={p.s * 1.4} c={p.c} />
+                </motion.span>
+              ))}
+          </AnimatePresence>
+          <motion.button
+            type="button"
+            onClick={flip}
+            onKeyDown={(e) => e.stopPropagation()}
+            aria-label="Flip the Airtel logo"
+            data-testid="logo-flip"
+            className="absolute inset-0 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[#075EE8]"
+            style={{ transformStyle: "preserve-3d" }}
+            animate={{ rotateY: turns * 180 }}
+            transition={{ type: "spring", stiffness: 140, damping: 14 }}
+            whileTap={{ scale: 0.92 }}
+          >
+            <LogoFace />
+            <LogoFace back />
+          </motion.button>
+        </span>
+
+        <span
+          className="absolute left-1/2 top-[183.13px] -translate-x-1/2 whitespace-nowrap text-center text-[9.5px] font-bold uppercase leading-[12px] tracking-[1.52px] text-[#6E5F5E]"
+          style={{ fontFamily: "'Figtree', 'Inter', sans-serif" }}
+        >
+          Give your friend
+        </span>
+        <span className="absolute left-[-1px] top-[201.34px] flex w-[198px] justify-center">
+          <span className="bg-gradient-to-b from-[#1C1716] to-[#82181C] bg-clip-text text-center text-[24px] font-extrabold uppercase leading-[32px] text-transparent">Airtel app</span>
+        </span>
+        <span className="pointer-events-none absolute inset-0 rounded-[inherit] shadow-[inset_2px_4px_9px_rgba(90,70,70,0.1)]" />
+      </motion.div>
+    </div>
   );
 }
 
